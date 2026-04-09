@@ -1,0 +1,88 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --mulberry-gold: #c5a358;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: #0a0c14;
+}
+
+/* Premium Gradient Backgrounds */
+.bg-mulberry-gradient {
+  background: radial-gradient(circle at top right, #1a1f35 0%, #0a0c14 100%);
+}
+
+.bg-mulberry-surface {
+  background: linear-gradient(135deg, rgba(28, 34, 58, 0.4) 0%, rgba(10, 12, 20, 0.8) 100%);
+}
+
+/* Elegant scrollbar */
+::-webkit-scrollbar {
+  width: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(197, 163, 88, 0.1);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(197, 163, 88, 0.3);
+}
+
+/* Glass effect utility */
+.glass {
+  background: rgba(18, 22, 36, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.03);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+
+.glass-gold {
+  background: rgba(197, 163, 88, 0.05);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(197, 163, 88, 0.1);
+}
+
+/* Animations */
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+  100% { transform: translateY(0px); }
+}
+
+.animate-float {
+  animation: float 6s ease-in-out infinite;
+}
+
+/* Golden text stroke for titles */
+.text-stroke-gold {
+  -webkit-text-stroke: 1px rgba(197, 163, 88, 0.2);
+}
+
+/* Button glow effects */
+.btn-gold-glow {
+  box-shadow: 0 0 15px rgba(197, 163, 88, 0.1);
+  transition: all 0.3s ease;
+}
+
+.btn-gold-glow:hover {
+  box-shadow: 0 0 25px rgba(197, 163, 88, 0.3);
+  transform: translateY(-1px);
+}
+
