@@ -7,24 +7,39 @@ export default {
   theme: {
     extend: {
       colors: {
+        spotify: {
+          950: '#121212', // Black background
+          900: '#181818', // Panel background
+          800: '#282828', // Elevated/hover panel
+          700: '#3E3E3E', // Divider/border
+          gold: '#1DB954', // Main Spotify Green (mapping 'gold' class to green)
+          cream: '#FFFFFF', // High emphasis text
+          gray: '#B3B3B3', // Medium emphasis text
+          burgundy: '#e91429', // Used for wrong answers
+          blue: '#1e3264', // Spotify blue accent
+        },
         mulberry: {
-          950: '#0a0c14', // Nearly black navy
-          900: '#121624', // Deep navy
-          800: '#1c223a', // Dark blue-grey panel
-          700: '#2a3254', // Lighter panel
-          gold: '#c5a358', // Muted gold
-          cream: '#f5f1e8', // Pale cream
-          burgundy: '#5a2a2a', // Muted deep red
-          blue: '#4a6a8a', // Dusty blue
+          50:  '#faf5ff',
+          100: '#f3e8ff',
+          200: '#e9d5ff',
+          300: '#d8b4fe',
+          400: '#c084fc',
+          500: '#a855f7', // Primary mulberry purple
+          600: '#9333ea',
+          700: '#7e22ce',
+          800: '#6b21a8',
+          900: '#581c87',
+          950: '#3b0764',
         }
       },
       fontFamily: {
-        serif: ['"Playfair Display"', 'serif'],
+        serif: ['"Inter"', 'sans-serif'], // Replaced serif with Inter globally
         sans: ['"Inter"', 'sans-serif'],
       },
       boxShadow: {
-        'soft': '0 4px 20px -2px rgba(0, 0, 0, 0.4)',
-        'glow': '0 0 15px rgba(197, 163, 88, 0.2)',
+        'soft': '0 4px 12px rgba(0, 0, 0, 0.5)',
+        'glow': '0 8px 24px rgba(29, 185, 84, 0.3)',
+        'glow-purple': '0 8px 24px rgba(168, 85, 247, 0.3)',
       }
     },
   },

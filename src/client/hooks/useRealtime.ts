@@ -19,6 +19,7 @@ export function useRealtime(matchId: string | null) {
     setCountdown,
     setRoundResult,
     setStats,
+    setError,
     match,
     userId,
   } = useGameStore();
@@ -60,8 +61,8 @@ export function useRealtime(matchId: string | null) {
 
         case 'ROUND_RESULT':
           setRoundResult(event.payload);
-          if (current) {
-            setMatch({ ...current, scores: event.payload.scores });
+          if (event.payload.match) {
+            setMatch(event.payload.match);
           }
           break;
 
@@ -73,6 +74,20 @@ export function useRealtime(matchId: string | null) {
               scores: event.payload.finalScores,
             });
           }
+          break;
+
+        case 'REMATCH_STARTED':
+          // Reset all game-phase client state and apply the fresh match
+          setRoundResult(null);
+          setQuestion(null);
+          setMatch(event.payload.match);
+          break;
+
+        case 'MATCH_CLOSED':
+          setMatch(null);
+          setQuestion(null);
+          setRoundResult(null);
+          setError('Match closed: Opponent left the room.');
           break;
 
         case 'STATS_UPDATE':

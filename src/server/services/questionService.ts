@@ -2,7 +2,7 @@ import { QUESTIONS } from '../../shared/questions.js';
 import { Question, Difficulty } from '../../shared/types.js';
 
 export class QuestionService {
-  private dynamicQuestions: Question[] = [];
+  private static dynamicQuestions: Question[] = [];
 
   async fetchExternalQuestions(): Promise<void> {
     try {
@@ -10,7 +10,7 @@ export class QuestionService {
       const data = await response.json();
       
       if (data.results) {
-        this.dynamicQuestions = data.results.map((q: any, index: number) => {
+        QuestionService.dynamicQuestions = data.results.map((q: any, index: number) => {
           // OpenTDB gives correct_answer and incorrect_answers separately
           // We need to shuffle them
           const options = [...q.incorrect_answers];
@@ -25,7 +25,7 @@ export class QuestionService {
             category: q.category,
           };
         });
-        console.log(`Fetched ${this.dynamicQuestions.length} questions from OpenTDB`);
+        console.log(`Fetched ${QuestionService.dynamicQuestions.length} questions from OpenTDB`);
       }
     } catch (error) {
       console.error('Failed to fetch external questions:', error);
@@ -44,7 +44,7 @@ export class QuestionService {
   }
 
   getRandomQuestion(excludeIds: string[], difficulty: Difficulty): Question {
-    const pool = this.dynamicQuestions.length > 0 ? this.dynamicQuestions : QUESTIONS;
+    const pool = QuestionService.dynamicQuestions.length > 0 ? QuestionService.dynamicQuestions : QUESTIONS;
     const availableQuestions = pool.filter(q => !excludeIds.includes(q.id));
     
     if (availableQuestions.length === 0) {
@@ -56,7 +56,7 @@ export class QuestionService {
   }
 
   getQuestionById(id: string): Question | null {
-    const pool = this.dynamicQuestions.length > 0 ? this.dynamicQuestions : QUESTIONS;
+    const pool = QuestionService.dynamicQuestions.length > 0 ? QuestionService.dynamicQuestions : QUESTIONS;
     return pool.find(q => q.id === id) || null;
   }
 

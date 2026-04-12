@@ -8,9 +8,9 @@ interface DifficultySelectorProps {
 
 export const DifficultySelector: React.FC<DifficultySelectorProps> = ({ value, onChange }) => {
   const options: { label: string; value: Difficulty; color: string }[] = [
-    { label: 'Easy', value: 'easy', color: 'bg-mulberry-blue' },
-    { label: 'Medium', value: 'medium', color: 'bg-mulberry-gold' },
-    { label: 'Hard', value: 'hard', color: 'bg-mulberry-burgundy' },
+    { label: 'Easy', value: 'easy', color: 'bg-spotify-blue' },
+    { label: 'Medium', value: 'medium', color: 'bg-spotify-gold' },
+    { label: 'Hard', value: 'hard', color: 'bg-spotify-burgundy' },
   ];
 
   return (
@@ -19,7 +19,7 @@ export const DifficultySelector: React.FC<DifficultySelectorProps> = ({ value, o
         <button
           key={opt.value}
           onClick={() => onChange(opt.value)}
-          className={`flex-1 py-3 px-6 rounded-lg text-sm font-medium transition-all duration-300 border-2 ${value === opt.value ? `${opt.color} border-mulberry-cream/20 text-mulberry-cream shadow-glow scale-105` : 'bg-mulberry-900/50 border-mulberry-800 text-mulberry-cream/40 hover:border-mulberry-700'}`}
+          className={`flex-1 py-3 px-6 rounded-lg text-sm font-medium transition-all duration-300 border-2 ${value === opt.value ? `${opt.color} border-spotify-cream/20 text-spotify-cream shadow-glow scale-105` : 'bg-spotify-900/50 border-spotify-800 text-spotify-cream/40 hover:border-spotify-700'}`}
         >
           {opt.label}
         </button>

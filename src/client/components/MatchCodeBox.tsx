@@ -11,15 +11,15 @@ export const MatchCodeBox: React.FC<MatchCodeBoxProps> = ({ code }) => {
   };
 
   return (
-    <div className="flex flex-col items-center gap-2 p-6 bg-mulberry-900/80 rounded-2xl border border-mulberry-800 shadow-soft">
-      <div className="text-xs uppercase tracking-widest text-mulberry-gold/60 font-medium">Match Code</div>
+    <div className="flex flex-col items-center gap-2 p-6 bg-spotify-900/80 rounded-2xl border border-spotify-800 shadow-soft">
+      <div className="text-xs uppercase tracking-widest text-spotify-gold/60 font-medium">Match Code</div>
       <div 
         onClick={copyToClipboard}
-        className="text-4xl font-serif tracking-[0.2em] text-mulberry-cream cursor-pointer hover:text-mulberry-gold transition-colors duration-300"
+        className="text-4xl font-serif tracking-[0.2em] text-spotify-cream cursor-pointer hover:text-spotify-gold transition-colors duration-300"
       >
         {code}
       </div>
-      <div className="text-[10px] text-mulberry-cream/30 italic">Click to copy</div>
+      <div className="text-[10px] text-spotify-cream/30 italic">Click to copy</div>
     </div>
   );
 };

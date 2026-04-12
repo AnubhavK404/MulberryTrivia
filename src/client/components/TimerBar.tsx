@@ -30,7 +30,7 @@ export const TimerBar: React.FC<TimerBarProps> = ({ duration, onTimeout, isActiv
   const percentage = (timeLeft / duration) * 100;
   
   // Dynamic color logic: Green -> Yellow -> Red
-  let barColor = 'bg-mulberry-gold'; // Default
+  let barColor = 'bg-spotify-gold'; // Default
   if (percentage < 30) {
     barColor = 'bg-red-500';
   } else if (percentage < 60) {
@@ -38,7 +38,7 @@ export const TimerBar: React.FC<TimerBarProps> = ({ duration, onTimeout, isActiv
   }
 
   return (
-    <div className="w-full h-1.5 bg-mulberry-900 rounded-full overflow-hidden border-b border-mulberry-800/30">
+    <div className="w-full h-1.5 bg-spotify-900 rounded-full overflow-hidden border-b border-spotify-800/30">
       <div 
         className={`h-full ${barColor} transition-all duration-100 ease-linear shadow-glow`}
         style={{ width: `${Math.max(0, percentage)}%` }}

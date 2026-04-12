@@ -1,17 +1,9 @@
 {
   "name": "mulberry-trivia",
-  "slug": "mulberry-trivia",
-  "version": "0.1.0",
-  "description": "A fast, competitive 1v1 trivia game for Reddit",
-  "main": "src/server/main.tsx",
-  "web": {
-    "src": "src/client",
-    "main": "index.html"
+  "server": {
+    "entry": "main.js"
   },
-  "capabilities": {
-    "redis": true,
-    "realtime": true,
-    "redditAPI": true,
-    "fetch": true
+  "dev": {
+    "subreddit": "mulberry_trivia_dev"
   }
 }

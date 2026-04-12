@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { MatchState, Question, AppStats, Difficulty } from '../../shared/types';
+import { MatchState, Question, AppStats, Difficulty, RoundResultType } from '../../shared/types';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -12,15 +12,24 @@ interface GameState {
   error: string | null;
   countdown: number | null;
   lastRoundResult: {
-    winnerId: string | 'draw';
+    winnerId: string | null;
+    resultType: RoundResultType;
     correctAnswerIndex: number;
+    correctAnswerText: string;
     scores: { host: number; guest: number };
+    question: Question;
   } | null;
 
   // Identity
   userId: string;
   username: string;
-  initialized: boolean; // true once we have confirmed user identity
+   avatar: string | null;
+  initialized: boolean; // false until DEVVIT_INIT (prod) or ready (local)
+  isInitialSyncing: boolean; // true during handshake
+  activeTab: 'home' | 'arena' | 'guide' | 'stats';
+  
+  // Local state
+  answeredRoundId: number | null;
 
   // Setters
   setMatch: (match: MatchState | null) => void;
@@ -30,17 +39,21 @@ interface GameState {
   setCountdown: (seconds: number | null) => void;
   setQuestion: (question: Omit<Question, 'correctIndex'> | null) => void;
   setRoundResult: (result: GameState['lastRoundResult']) => void;
-  setUserInfo: (userId: string, username: string) => void;
+  setUserInfo: (userId: string, username: string, avatar: string | null) => void;
+  setUsername: (username: string) => void;
+  setActiveTab: (tab: 'home' | 'arena' | 'guide' | 'stats') => void;
   resetGame: () => void;
 
   // API Actions
-  createMatch: (difficulty: Difficulty, isPublic: boolean) => Promise<void>;
+  createMatch: (difficulty: Difficulty, isPublic: boolean, isAi?: boolean) => Promise<void>;
   joinMatch: (matchId: string) => Promise<void>;
   listMatches: () => Promise<MatchState[]>;
   startRound: () => Promise<void>;
   submitAnswer: (answerIndex: number) => Promise<void>;
   fetchStats: () => Promise<void>;
   fetchMatch: (matchId: string) => Promise<void>;
+  rematch: () => Promise<void>;
+  quitMatch: () => Promise<void>;
 }
 
 // ─── Environment Detection ────────────────────────────────────────────────────
@@ -111,9 +124,10 @@ const callApi = async (method: string, path: string, body?: unknown): Promise<an
     });
   }
 
-  // ── Local Dev: Vite Proxy → Hono Server ────────────────────────────────────
+  // ── Standalone/Render/Vercel: Direct fetch to API ──────────────────────────
   const userId = useGameStore.getState().userId;
-  const res = await fetch(path, {
+  const baseUrl = import.meta.env.VITE_API_BASE_URL || '';
+  const res = await fetch(`${baseUrl}${path}`, {
     method,
     headers: {
       'Content-Type': 'application/json',
@@ -142,7 +156,11 @@ export const useGameStore = create<GameState>((set, get) => ({
   // In Devvit, we wait for the DEVVIT_INIT message from the host.
   userId: getLocalUserId(),
   username: 'Player',
+  avatar: null,
   initialized: !isInDevvitIframe(),
+  isInitialSyncing: isInDevvitIframe(),
+  activeTab: 'home',
+  answeredRoundId: null,
 
   // ── Primitives ──────────────────────────────────────────────────────────────
   setMatch: (match) => set({ match }),
@@ -150,12 +168,16 @@ export const useGameStore = create<GameState>((set, get) => ({
   setLoading: (loading) => set({ loading }),
   setError: (error) => set({ error }),
   setCountdown: (seconds) => set({ countdown: seconds }),
-  setQuestion: (question) => set({ currentQuestion: question, lastRoundResult: null }),
+  setQuestion: (question) => set({ currentQuestion: question, lastRoundResult: null, answeredRoundId: null }),
   setRoundResult: (result) => set({ lastRoundResult: result, currentQuestion: null }),
 
-  setUserInfo: (userId, username) => {
-    set({ userId, username, initialized: true });
+  setUserInfo: (userId, username, avatar) => {
+    set({ userId, username, avatar, initialized: true, isInitialSyncing: false });
   },
+  
+  setUsername: (username: string) => set({ username }),
+
+  setActiveTab: (activeTab) => set({ activeTab }),
 
   resetGame: () => {
     set({
@@ -170,10 +192,11 @@ export const useGameStore = create<GameState>((set, get) => ({
 
   // ── API Actions ─────────────────────────────────────────────────────────────
 
-  createMatch: async (difficulty, isPublic) => {
+  createMatch: async (difficulty, isPublic, isAi = false) => {
+    const { username, avatar } = get();
     set({ loading: true, error: null });
     try {
-      const data = await callApi('POST', '/api/create-match', { difficulty, isPublic });
+      const data = await callApi('POST', '/api/create-match', { difficulty, isPublic, isAi, username, avatar });
       const match = data?.data?.match ?? data?.match;
       if (!match) throw new Error('Server returned no match data.');
       set({ match });
@@ -185,9 +208,10 @@ export const useGameStore = create<GameState>((set, get) => ({
   },
 
   joinMatch: async (matchId) => {
+    const { username, avatar } = get();
     set({ loading: true, error: null });
     try {
-      const data = await callApi('POST', '/api/join-match', { matchId });
+      const data = await callApi('POST', '/api/join-match', { matchId, username, avatar });
       const match = data?.data?.match ?? data?.match;
       if (!match) throw new Error('Server returned no match data.');
       if (match.guestId) match.status = 'countdown';
@@ -243,8 +267,17 @@ export const useGameStore = create<GameState>((set, get) => ({
   },
 
   submitAnswer: async (answerIndex) => {
-    const { match, currentQuestion } = get();
+    const { match, currentQuestion, answeredRoundId } = get();
     if (!match || !currentQuestion) return;
+    
+    // Prevent double submission locally
+    if (answeredRoundId === match.round) {
+      console.warn('Already submitted answer for this round locally.');
+      return;
+    }
+    
+    set({ answeredRoundId: match.round });
+
     try {
       const data = await callApi('POST', '/api/submit-answer', {
         matchId: match.id,
@@ -256,6 +289,8 @@ export const useGameStore = create<GameState>((set, get) => ({
       }
     } catch (err: any) {
       console.error('[Mulberry] submitAnswer failed:', err.message);
+      // On failure, allow retrying (although usually the round is over anyway)
+      set({ answeredRoundId: null });
     }
   },
 
@@ -266,6 +301,38 @@ export const useGameStore = create<GameState>((set, get) => ({
       if (stats && typeof stats === 'object') set({ stats, error: null });
     } catch {
       // Stats are non-critical
+    }
+  },
+
+  rematch: async () => {
+    const { match } = get();
+    if (!match) return;
+    set({ loading: true, error: null });
+    try {
+      const data = await callApi('POST', '/api/rematch', { matchId: match.id });
+      const updatedMatch = data?.data?.match ?? data?.match;
+      if (!updatedMatch) throw new Error('Rematch failed — no match returned.');
+      // Reset all game-phase state and apply the fresh match
+      set({
+        match: updatedMatch,
+        currentQuestion: null,
+        lastRoundResult: null,
+        answeredRoundId: null,
+      });
+    } catch (err: any) {
+      set({ error: err.message ?? 'Failed to start rematch.' });
+    } finally {
+      set({ loading: false });
+    }
+  },
+
+  quitMatch: async () => {
+    const { match } = get();
+    if (!match) return;
+    try {
+      await callApi('POST', '/api/quit-match', { matchId: match.id });
+    } catch (err) {
+      console.error('[Mulberry] quitMatch failed:', err);
     }
   },
 }));

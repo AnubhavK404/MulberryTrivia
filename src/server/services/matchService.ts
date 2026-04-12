@@ -15,7 +15,8 @@ export class MatchService {
     hostAvatar: string | null,
     difficulty: Difficulty,
     isPublic: boolean,
-    initialQuestions: string[] = []
+    initialQuestions: string[] = [],
+    isAi = false
   ): Promise<MatchState> {
     // Generate a unique 4-digit code
     let matchId = '';
@@ -30,12 +31,12 @@ export class MatchService {
     const match: MatchState = {
       id: matchId,
       hostId,
-      guestId: null,
+      guestId: isAi ? 'ai-bot' : null,
       hostUsername,
-      guestUsername: null,
+      guestUsername: isAi ? 'Mulberry AI' : null,
       hostAvatar,
-      guestAvatar: null,
-      status: 'waiting',
+      guestAvatar: isAi ? 'https://www.redditstatic.com/desktop2x/img/favicon/apple-icon-120x120.png' : null,
+      status: isAi ? 'countdown' : 'waiting',
       round: 1,
       maxRounds: MATCH_CONFIG.MAX_ROUNDS,
       scores: { host: 0, guest: 0 },
@@ -44,7 +45,8 @@ export class MatchService {
       usedQuestionIds: initialQuestions,
       roundStartTime: null,
       answers: {},
-      isPublic,
+      isPublic: isAi ? false : isPublic,
+      isAi: !!isAi,
       createdAt: now,
       expiresAt: now + MATCH_CONFIG.MATCH_EXPIRY_S * 1000,
       timingLogs: {},
@@ -86,17 +88,17 @@ export class MatchService {
     guestAvatar: string | null
   ): Promise<{ match?: MatchState; error?: string }> {
     const lockKey = `lock:join:${matchId}`;
+    // Acquire an atomic lock using nx: true
+    // This prevents race conditions where two players join the same slot simultaneously
+    const acquired = await this.redis.set(lockKey, guestId, {
+      expiration: new Date(Date.now() + 5000), // 5 second lock
+      nx: true,
+    });
 
-    // Acquire a soft lock (not perfectly atomic, but dramatically reduces races)
-    const lockHolder = await this.redis.get(lockKey);
-    if (lockHolder) {
+    if (acquired === undefined || acquired === null) {
       this.log('join_lock_busy', matchId, guestId);
       return { error: 'Another player is joining. Please try again in a moment.' };
     }
-    // Set lock with 4 second expiry
-    await this.redis.set(lockKey, guestId, {
-      expiration: new Date(Date.now() + 4000),
-    });
 
     try {
       const match = await this.getMatch(matchId);
