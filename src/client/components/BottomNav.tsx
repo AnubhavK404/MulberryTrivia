@@ -33,15 +33,15 @@ export const BottomNav: React.FC = () => {
 
   return (
     <div className="fixed bottom-6 left-1/2 -translate-x-1/2 w-[90%] max-w-sm z-50">
-      <div className="bg-spotify-900/40 backdrop-blur-xl border border-white/5 rounded-3xl p-2 flex items-center justify-between shadow-2xl overflow-hidden relative">
+      <div className="bg-white/95 backdrop-blur-xl border border-devvit-lightGray rounded-[2rem] p-2 flex items-center justify-between shadow-sm overflow-hidden relative">
         {tabs.map((tab) => {
           const isActive = activeTab === tab.id;
           return (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
-              className={`relative flex flex-col items-center justify-center flex-1 py-2 px-1 transition-all duration-300 ${
-                isActive ? 'text-spotify-gold' : 'text-spotify-gray hover:text-spotify-cream'
+              className={`relative flex flex-col items-center justify-center flex-1 py-3 px-1 transition-all duration-300 ${
+                isActive ? 'text-devvit-orange' : 'text-devvit-gray hover:text-devvit-black'
               }`}
             >
               <div className="relative z-10 flex flex-col items-center">
@@ -51,8 +51,8 @@ export const BottomNav: React.FC = () => {
                 >
                   {tab.icon}
                 </motion.div>
-                <span className={`text-[9px] font-bold uppercase tracking-wider mt-1 transition-opacity duration-300 ${
-                  isActive ? 'opacity-100' : 'opacity-40'
+                <span className={`text-[10px] font-black uppercase tracking-widest mt-1 transition-opacity duration-300 ${
+                  isActive ? 'opacity-100' : 'opacity-60'
                 }`}>
                   {tab.label}
                 </span>
@@ -61,7 +61,7 @@ export const BottomNav: React.FC = () => {
               {isActive && (
                 <motion.div
                   layoutId="active-pill"
-                  className="absolute inset-0 bg-gradient-to-r from-mulberry-500/10 to-spotify-gold/10 rounded-2xl z-0 border border-mulberry-500/10"
+                  className="absolute inset-0 bg-devvit-lightOrange/30 rounded-[1.5rem] z-0 shadow-inner"
                   transition={{ type: 'spring', stiffness: 400, damping: 30 }}
                 />
               )}

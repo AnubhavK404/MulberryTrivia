@@ -119,7 +119,7 @@ const callApi = async (method: string, path: string, body?: unknown): Promise<an
       window.addEventListener('message', handler);
       window.parent.postMessage(
         { type: 'API_REQUEST', payload: { method, path, body, requestId } },
-        '*'
+        window.origin === 'null' ? '*' : window.origin
       );
     });
   }
@@ -251,14 +251,22 @@ export const useGameStore = create<GameState>((set, get) => ({
 
   startRound: async () => {
     const { match, userId } = get();
-    if (!match || match.hostId !== userId) return; // Strict host-only guard
+    if (!match || match.hostId !== userId) return; 
     set({ loading: true, error: null });
     try {
       const data = await callApi('POST', '/api/start-round', { matchId: match.id });
       const question = data?.data?.question;
       const updatedMatch = data?.data?.match;
-      if (question) set({ currentQuestion: question, lastRoundResult: null });
-      if (updatedMatch) set({ match: updatedMatch });
+      
+      // Calibrated sync: Ensure question and match round are perfectly aligned before update
+      if (updatedMatch && question) {
+        set({ 
+          match: updatedMatch, 
+          currentQuestion: question, 
+          lastRoundResult: null,
+          answeredRoundId: null 
+        });
+      }
     } catch (err: any) {
       set({ error: err.message ?? 'Failed to start round.' });
     } finally {
@@ -284,8 +292,9 @@ export const useGameStore = create<GameState>((set, get) => ({
         questionId: currentQuestion.id,
         answerIndex,
       });
-      if (data?.data?.match) {
-        set({ match: data.data.match });
+      const updatedMatch = data?.data?.match ?? data?.match;
+      if (updatedMatch) {
+        set({ match: updatedMatch });
       }
     } catch (err: any) {
       console.error('[Mulberry] submitAnswer failed:', err.message);

@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useGameStore } from './store/useGameStore';
-import { useRealtime } from './hooks/useRealtime';
+import { useRealtime } from './components/hooks/useRealtime';
 import { HomeScreen } from './screens/HomeScreen';
 import { LobbyScreen } from './screens/LobbyScreen';
 import { CountdownScreen } from './screens/CountdownScreen';
@@ -22,9 +22,9 @@ const RouteTransition: React.FC<{ keyName: string; children: React.ReactNode }> 
     animate={{ opacity: 1, y: 0 }}
     exit={{ opacity: 0, y: -10 }}
     transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-    className="min-h-full w-full flex flex-col items-center"
+    className="h-full w-full flex flex-col items-center"
   >
-    <div className="w-full max-w-4xl mx-auto min-h-full flex flex-col shadow-2xl relative">
+    <div className="w-full max-w-7xl mx-auto h-full flex flex-col relative">
       {children}
     </div>
   </motion.div>
@@ -67,21 +67,21 @@ export const App: React.FC = () => {
   // ── Loading screen while awaiting Devvit identity ───────────────────────────
   if (!initialized) {
     return (
-      <div className="w-full h-screen bg-spotify-gradient flex flex-col items-center justify-center p-6 text-center">
+      <div className="w-full h-screen bg-devvit-gradient flex flex-col items-center justify-center p-6 text-center shadow-inner">
         <div className="relative mb-8">
           {/* Outer Ring */}
-          <motion.div 
+          <motion.div
             animate={{ rotate: 360 }}
             transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
-            className="w-28 h-28 rounded-full border border-mulberry-500/20 flex items-center justify-center"
+            className="w-28 h-28 rounded-full border border-devvit-orange/30 flex items-center justify-center bg-white shadow-card"
           >
-            <div className="w-2 h-2 bg-mulberry-400 rounded-full absolute -top-1 shadow-glow-purple" />
+            <div className="w-3 h-3 bg-devvit-orange rounded-full absolute -top-1.5 shadow-glow-orange" />
           </motion.div>
-          
+
           {/* Inner Glow + Logo */}
           <div className="absolute inset-0 flex items-center justify-center">
-            <div className="w-16 h-16 bg-mulberry-500/10 rounded-full blur-xl animate-pulse" />
-            <img src={logo} alt="Mulberry" className="absolute w-16 h-16 object-contain drop-shadow-[0_0_15px_rgba(168,85,247,0.3)]" />
+            <div className="w-16 h-16 bg-devvit-orange/10 rounded-full blur-md animate-pulse" />
+            <img src={logo} alt="Mulberry" className="absolute w-16 h-16 object-contain" />
           </div>
         </div>
 
@@ -89,20 +89,20 @@ export const App: React.FC = () => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.5 }}
-          className="space-y-2"
+          className="space-y-2 bg-white px-8 py-4 rounded-3xl shadow-soft border border-devvit-lightGray"
         >
-          <h1 className="text-spotify-cream text-lg font-medium tracking-tight">Authenticating</h1>
-          <p className="text-spotify-cream/40 text-[10px] uppercase tracking-[0.4em] font-light max-w-[200px] mx-auto leading-loose">
+          <h1 className="text-devvit-black text-xl font-bold tracking-tight">Authenticating</h1>
+          <p className="text-devvit-gray text-xs uppercase tracking-widest font-medium max-w-[200px] mx-auto leading-relaxed">
             Verifying Reddit Identity
           </p>
         </motion.div>
 
         {/* Bottom subtle progress line */}
-        <div className="absolute bottom-12 w-24 h-[1px] bg-spotify-cream/5 overflow-hidden">
-          <motion.div 
-            animate={{ x: [-100, 100] }}
-            transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-            className="w-full h-full bg-gradient-to-r from-mulberry-500/60 to-spotify-gold/40 shadow-glow-purple"
+        <div className="absolute bottom-12 w-32 h-1.5 bg-devvit-lightGray rounded-full overflow-hidden">
+          <motion.div
+            animate={{ x: ['-100%', '100%'] }}
+            transition={{ duration: 1.5, repeat: Infinity, ease: "easeInOut" }}
+            className="w-full h-full bg-devvit-orange rounded-full"
           />
         </div>
       </div>
@@ -113,7 +113,7 @@ export const App: React.FC = () => {
   const renderScreen = () => {
     // During an active match, we ignore tabs to prevent leaving the game accidentally
     const isInGame = match && (match.status === 'playing' || match.status === 'countdown');
-    
+
     if (isInGame) {
       if (lastRoundResult) return <RoundResultScreen />;
       if (currentQuestion) return <QuestionScreen />;
@@ -121,8 +121,8 @@ export const App: React.FC = () => {
     }
 
     if (match) {
-       if (match.status === 'waiting') return <LobbyScreen />;
-       if (match.status === 'finished') return <WinnerScreen />;
+      if (match.status === 'waiting') return <LobbyScreen />;
+      if (match.status === 'finished') return <WinnerScreen />;
     }
 
     // Default: Return screen based on active tab
@@ -138,17 +138,21 @@ export const App: React.FC = () => {
   const isMatchActive = match && (match.status === 'playing' || match.status === 'countdown');
 
   return (
-    <div className="w-full min-h-screen bg-spotify-950 selection:bg-spotify-gold/30 flex flex-col relative overflow-y-auto">
-      {/* Mulberry ambient glow — top-center purple accent */}
-      <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[600px] h-[400px] bg-mulberry-glow pointer-events-none z-0" />
-      
-      {!isMatchActive && <TopStatusBar />}
-      <AnimatePresence mode="wait">
-        <RouteTransition keyName={match ? (match.status + (lastRoundResult?'.result':'')) : activeTab}>
-          {renderScreen()}
-        </RouteTransition>
-      </AnimatePresence>
+    <div className="w-full h-screen bg-white selection:bg-devvit-orange/30 flex flex-col relative overflow-hidden text-devvit-black">
+      {/* Premium Ambient Gradients */}
+      <div className="fixed top-[-10%] left-[-10%] w-[50%] h-[50%] bg-devvit-orange/10 rounded-full blur-[120px] pointer-events-none z-0" />
+      <div className="fixed bottom-0 right-0 w-[40%] h-[40%] bg-devvit-gradient opacity-5 rounded-full blur-[100px] pointer-events-none z-0" />
 
+      {/* When matching, top bar handled differently, but here we show it normally */}
+      <TopStatusBar />
+      
+      <div className="flex-1 overflow-y-auto relative z-10 w-full">
+        <AnimatePresence mode="wait">
+          <RouteTransition keyName={match ? (match.status + (lastRoundResult ? '.result' : '')) : activeTab}>
+            {renderScreen()}
+          </RouteTransition>
+        </AnimatePresence>
+      </div>
     </div>
   );
 };

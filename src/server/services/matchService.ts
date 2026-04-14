@@ -1,6 +1,6 @@
 import { RedisClient } from '@devvit/public-api';
-import { MatchState, Difficulty } from '../../shared/types.js';
-import { REDIS_KEYS, MATCH_CONFIG } from '../../shared/constants.js';
+import { MatchState, Difficulty } from '../../shared/types';
+import { REDIS_KEYS, MATCH_CONFIG } from '../../shared/constants';
 
 export class MatchService {
   constructor(private redis: RedisClient) {}
@@ -124,7 +124,7 @@ export class MatchService {
 
       await this.saveMatch(match);
       // Remove from public waiting list
-      await (this.redis as any).zRem(REDIS_KEYS.WAITING_MATCHES, [matchId]);
+      await (this.redis as any).zRem(REDIS_KEYS.WAITING_MATCHES, matchId);
 
       this.log('join_match', matchId, guestId);
       return { match };

@@ -8,14 +8,15 @@ export async function rateLimit(
   limit: number,
   windowSeconds: number
 ): Promise<{ success: boolean; remaining: number }> {
-  const key = REDIS_KEYS.RATE_LIMIT(userId, action);
+  // Devvit Redis doesn't support EXPIRE. Use time-bucketed keys for automatic window resets.
+  const bucket = Math.floor(Date.now() / (windowSeconds * 1000));
+  const key = `${REDIS_KEYS.RATE_LIMIT(userId, action)}:${bucket}`;
   
-  // Use incrBy for atomic increment
   const current = await redis.incrBy(key, 1);
   
+  // Set a long expiration on the first hit to keep Redis clean (1 hour)
   if (current === 1) {
-    // First request in the window, set expiry
-    await redis.expire(key, windowSeconds);
+    await redis.set(key, current.toString(), { expiration: new Date(Date.now() + 3600 * 1000) });
   }
 
   if (current > limit) {

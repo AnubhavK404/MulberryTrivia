@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
-import { useGameStore } from '../store/useGameStore';
-import { RealtimeEvent } from '../../shared/types';
-import { REALTIME_CHANNELS, MATCH_CONFIG } from '../../shared/constants';
+import { useGameStore } from '../../store/useGameStore';
+import { RealtimeEvent } from '../../../shared/types';
+import { REALTIME_CHANNELS } from '../../../shared/constants';
 
 // Devvit injects window.devvit in the production webview environment
 declare global {

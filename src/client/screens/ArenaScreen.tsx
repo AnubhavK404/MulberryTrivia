@@ -1,28 +1,32 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { useGameStore } from '../store/useGameStore';
+import { MatchList } from '../components/MatchList';
 
 export const ArenaScreen: React.FC = () => {
+  const { joinMatch } = useGameStore();
+
   return (
-    <div className="flex-1 flex flex-col p-6 items-center justify-center text-center space-y-6">
-      <motion.div 
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="w-16 h-16 bg-spotify-gold/10 rounded-full flex items-center justify-center border border-spotify-gold/20"
-      >
-        <svg className="w-8 h-8 text-spotify-gold" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-        </svg>
-      </motion.div>
-      <div className="space-y-2">
-        <h2 className="text-2xl font-black text-spotify-cream">Multiplayer Arena</h2>
-        <p className="text-sm text-spotify-gray max-w-[240px] leading-relaxed">
-          High-stakes global matchmaking and competitive tournaments are currently under development.
-        </p>
+    <div className="flex-1 flex flex-col p-4 md:p-8 h-full overflow-hidden">
+      <div className="space-y-1 mb-6">
+        <h2 className="text-3xl font-black text-devvit-black tracking-tight uppercase">Active Arenas</h2>
+        <p className="text-[10px] text-devvit-orange uppercase tracking-[0.2em] font-black">Global Sessions</p>
       </div>
-      <button className="px-6 py-2 rounded-full border border-white/10 text-xs font-bold uppercase tracking-widest text-spotify-gray opacity-50 cursor-not-allowed">
-        Under Development
-      </button>
+
+      <div className="flex-1 bg-devvit-offWhite rounded-[2.5rem] border border-devvit-lightGray shadow-inner p-6 overflow-y-auto">
+        <div className="max-w-4xl mx-auto h-full">
+           <MatchList onJoin={(match) => joinMatch(match.id)} />
+        </div>
+      </div>
+      
+      <div className="mt-4 p-4 bg-white border border-devvit-lightGray rounded-3xl flex items-center justify-between shadow-sm">
+         <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center animate-pulse">
+               <div className="w-2 h-2 bg-green-500 rounded-full" />
+            </div>
+            <span className="text-[10px] font-black uppercase text-devvit-gray tracking-widest">Live Matchmaking Active</span>
+         </div>
+      </div>
     </div>
   );
 };

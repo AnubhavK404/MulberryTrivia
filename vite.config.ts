@@ -19,6 +19,9 @@ export default defineConfig({
     },
   },
   build: {
-    outDir: 'dist',
+    outDir: 'dist/client',
+  },
+  ssr: {
+    noExternal: ['@devvit/*']
   }
 })

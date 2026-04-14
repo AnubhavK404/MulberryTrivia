@@ -1,8 +1,7 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useGameStore } from '../store/useGameStore';
 import { MatchCodeBox } from '../components/MatchCodeBox';
-import { TopStatusBar } from '../components/TopStatusBar';
 
 export const LobbyScreen: React.FC = () => {
   const { match, startRound, loading, error, userId, resetGame } = useGameStore();
@@ -12,14 +11,7 @@ export const LobbyScreen: React.FC = () => {
   const isHost = match.hostId === userId;
   const guestJoined = match.guestId !== null;
 
-  const easing = [0.22, 1, 0.36, 1] as [number, number, number, number];
-  const fadeUp = (delay = 0) => ({
-    initial: { opacity: 0, y: 20 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.5, delay, ease: easing },
-  });
-
-  React.useEffect(() => {
+  useEffect(() => {
     if (match.isAi && isHost && guestJoined && !loading && !error) {
       const timer = setTimeout(() => {
         startRound();
@@ -29,158 +21,122 @@ export const LobbyScreen: React.FC = () => {
   }, [match.isAi, isHost, guestJoined, loading, error, startRound]);
 
   return (
-    <div className="flex flex-col min-h-screen bg-spotify-950 relative">
-
-      <div className="relative z-10 flex-1 flex flex-col items-center justify-between p-8 py-12">
-        {/* Top actions */}
-        <div className="w-full flex justify-end">
+    <div className="flex flex-col flex-1 bg-white w-full h-full min-h-screen">
+      <div className="flex-1 w-full flex flex-col items-center py-4 lg:py-8 px-4 overflow-y-auto">
+        
+        {/* Lobby Header */}
+        <div className="w-full max-w-5xl flex justify-between items-center mb-6">
+          <div className="bg-devvit-offWhite px-4 py-2 rounded-full border border-devvit-lightGray shadow-sm">
+             <span className="text-[10px] font-black uppercase text-devvit-gray tracking-widest flex items-center gap-2">
+                Room: <span className="text-devvit-black">#{match.id}</span>
+             </span>
+          </div>
           <button
             onClick={() => resetGame()}
-            className="px-4 py-2 rounded-full bg-white/5 border border-white/10 text-white/40 text-[10px] uppercase tracking-[0.2em] hover:bg-white/10 hover:text-white transition-all active:scale-95"
+            className="px-4 py-2 rounded-full bg-white border border-devvit-lightGray text-devvit-gray text-[10px] uppercase tracking-widest hover:text-red-500 transition-all font-black"
           >
-            Leave Match
+            Leave Lobby
           </button>
         </div>
 
-        {/* Status header */}
-        <motion.div {...fadeUp(0)} className="text-center space-y-2">
-          <div className="text-[9px] uppercase tracking-[0.4em] text-spotify-gray font-bold">
-            {match.difficulty} difficulty
-          </div>
-          <h2 className="text-2xl font-black text-spotify-cream">
-            {match.isAi ? 'Practice Session' : guestJoined ? 'Ready to Play!' : 'Waiting for Opponent'}
-          </h2>
-          <p className="text-sm text-spotify-gray">
-            {match.isAi 
-              ? 'Initializing AI opponent...' 
-              : guestJoined
-              ? 'Both players are in the room'
-              : isHost
-              ? 'Share the code below'
-              : 'Host will start the game soon'}
-          </p>
-        </motion.div>
-
-        {/* Players */}
-        <motion.div {...fadeUp(0.1)} className="flex flex-col gap-5 w-full max-w-xs items-center">
-          {/* Host card */}
-          <div className={`w-full flex items-center gap-3 p-4 rounded-2xl border transition-all duration-500 ${
-            guestJoined ? 'bg-spotify-gold/10 border-spotify-gold/30' : 'bg-spotify-900 border-spotify-800'
-          }`}>
-            <div className={`w-12 h-12 flex-shrink-0 rounded-full overflow-hidden border-2 ${
-              guestJoined ? 'border-spotify-gold' : 'border-spotify-800'
-            }`}>
-              {match.hostAvatar ? (
-                <img src={match.hostAvatar} alt={match.hostUsername ?? 'Host'} className="w-full h-full object-cover" />
-              ) : (
-                <div className="w-full h-full bg-spotify-800 flex items-center justify-center text-sm font-bold text-spotify-gold">
-                  {match.hostUsername?.[0]?.toUpperCase() ?? 'H'}
+        <div className="w-full max-w-5xl flex flex-col lg:grid lg:grid-cols-12 lg:gap-8 items-start">
+          
+          {/* LEFT: SETTINGS (Desktop Only) */}
+          <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} className="hidden lg:flex lg:col-span-3 flex-col gap-4">
+             <div className="bg-devvit-offWhite p-6 rounded-3xl border border-devvit-lightGray space-y-4">
+                <h3 className="text-[10px] font-black uppercase tracking-widest text-devvit-black border-b border-devvit-lightGray/50 pb-2">Match Rules</h3>
+                <div className="space-y-3">
+                   {[
+                     { t: 'Rounds', d: `${match.maxRounds}` },
+                     { t: 'Difficulty', d: match.difficulty },
+                     { t: 'Category', d: 'General' }
+                   ].map((r, i) => (
+                     <div key={i}>
+                       <p className="text-[8px] text-devvit-gray uppercase font-bold tracking-wider">{r.t}</p>
+                       <p className="text-sm font-black text-devvit-black capitalize">{r.d}</p>
+                     </div>
+                   ))}
                 </div>
-              )}
-            </div>
-            <div className="flex-1 min-w-0">
-              <div className="text-[10px] text-spotify-gray uppercase tracking-wider">Host</div>
-              <div className="text-sm font-semibold text-spotify-cream truncate">{match.hostUsername ?? 'Player'}</div>
-            </div>
-            <div className="text-xs font-bold text-spotify-gold">✓</div>
-          </div>
+             </div>
+          </motion.div>
 
-          {/* VS Divider */}
-          <div className="flex items-center gap-3 w-full">
-            <div className="flex-1 h-px bg-spotify-800" />
-            <div className={`text-sm font-black transition-colors duration-500 ${guestJoined ? 'text-spotify-gold' : 'text-spotify-gray/30'}`}>VS</div>
-            <div className="flex-1 h-px bg-spotify-800" />
-          </div>
+          {/* CENTER: PLAYERS */}
+          <div className="col-span-1 lg:col-span-6 flex flex-col items-center gap-8 w-full text-center">
+            <div className="space-y-2">
+              <h2 className="text-3xl md:text-4xl font-black text-devvit-black tracking-tight leading-none">
+                {match.isAi ? 'Preparing AI' : guestJoined ? 'Match Ready' : 'Awaiting Opponent'}
+              </h2>
+              <p className="text-sm text-devvit-gray font-bold max-w-xs mx-auto">
+                {guestJoined ? 'Connection established.' : 'Share code to invite.'}
+              </p>
+            </div>
 
-          {/* Guest slot */}
-          <AnimatePresence mode="wait">
-            {guestJoined ? (
-              <motion.div
-                key="guest"
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ type: 'spring', stiffness: 300, damping: 22 }}
-                className="w-full flex items-center gap-3 p-4 rounded-2xl bg-spotify-gold/10 border border-spotify-gold/30"
-              >
-                <div className="w-12 h-12 flex-shrink-0 rounded-full overflow-hidden border-2 border-spotify-gold">
-                  {match.guestAvatar ? (
-                    <img src={match.guestAvatar} alt={match.guestUsername ?? 'Guest'} className="w-full h-full object-cover" />
-                  ) : (
-                    <div className="w-full h-full bg-spotify-800 flex items-center justify-center text-sm font-bold text-spotify-gold">
-                      {match.guestUsername?.[0]?.toUpperCase() ?? 'G'}
+            <div className="w-full flex flex-col sm:flex-row items-center justify-center gap-4">
+              {/* Host Card */}
+              <div className="w-full sm:w-1/2 bg-white p-6 rounded-3xl border border-devvit-lightGray shadow-sm text-center">
+                 <div className="w-20 h-20 rounded-2xl mx-auto mb-3 overflow-hidden border-2 border-devvit-orange shadow-sm">
+                    {match.hostAvatar ? <img src={match.hostAvatar} className="w-full h-full object-cover" /> : <div className="w-full h-full bg-devvit-offWhite flex items-center justify-center text-2xl font-black text-devvit-orange">{match.hostUsername?.[0]}</div>}
+                 </div>
+                 <p className="text-[9px] text-devvit-gray uppercase font-black tracking-widest mb-1">Host</p>
+                 <p className="text-lg font-black text-devvit-black truncate px-2">{match.hostUsername}</p>
+              </div>
+
+              <div className="text-2xl font-black text-devvit-lightGray italic">VS</div>
+
+              {/* Guest Card */}
+              <div className="w-full sm:w-1/2 bg-white p-6 rounded-3xl border border-devvit-lightGray shadow-sm text-center min-h-[160px] flex flex-col items-center justify-center">
+                {guestJoined ? (
+                  <>
+                    <div className="w-20 h-20 rounded-2xl mx-auto mb-3 overflow-hidden border-2 border-devvit-orange shadow-sm">
+                        {match.guestAvatar ? <img src={match.guestAvatar} className="w-full h-full object-cover" /> : <div className="w-full h-full bg-devvit-offWhite flex items-center justify-center text-2xl font-black text-devvit-orange">{match.guestUsername?.[0]}</div>}
                     </div>
-                  )}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="text-[10px] text-spotify-gray uppercase tracking-wider">Guest</div>
-                  <div className="text-sm font-semibold text-spotify-cream truncate">{match.guestUsername ?? 'Player'}</div>
-                </div>
-                <div className="text-xs font-bold text-spotify-gold">✓</div>
-              </motion.div>
-            ) : (
-              <motion.div
-                key="waiting"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                className="w-full flex items-center gap-3 p-4 rounded-2xl bg-spotify-950 border-2 border-dashed border-mulberry-700/40"
-              >
-                <div className="w-12 h-12 flex-shrink-0 rounded-full border-2 border-dashed border-mulberry-600/40 flex items-center justify-center">
-                  <motion.div
-                    animate={{ opacity: [0.3, 1, 0.3] }}
-                    transition={{ duration: 1.5, repeat: Infinity }}
-                    className="text-xl text-mulberry-400"
-                  >?</motion.div>
-                </div>
-                <div className="flex-1">
-                  <div className="text-[10px] text-spotify-gray uppercase tracking-wider">Guest</div>
-                  <motion.div
-                    animate={{ opacity: [0.4, 0.8, 0.4] }}
-                    transition={{ duration: 1.5, repeat: Infinity }}
-                    className="text-sm text-spotify-gray/50 font-medium"
-                  >
-                    Waiting...
-                  </motion.div>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </motion.div>
-
-        {/* Bottom actions */}
-        <motion.div {...fadeUp(0.2)} className="w-full max-w-xs space-y-4">
-          {error && (
-            <div className="p-3 bg-red-900/20 border border-red-800/60 rounded-xl text-red-400 text-xs text-center">
-              {error}
+                    <p className="text-[9px] text-devvit-gray uppercase font-black tracking-widest mb-1">Guest</p>
+                    <p className="text-lg font-black text-devvit-black truncate px-2">{match.guestUsername}</p>
+                  </>
+                ) : (
+                  <div className="flex flex-col items-center gap-2 opacity-40">
+                    <div className="w-16 h-16 rounded-2xl border-2 border-dashed border-devvit-lightGray flex items-center justify-center font-black text-2xl text-devvit-lightGray">?</div>
+                    <p className="text-[9px] font-black uppercase tracking-widest">Waiting...</p>
+                  </div>
+                )}
+              </div>
             </div>
-          )}
 
-          {isHost && !guestJoined && <MatchCodeBox code={match.id} />}
-
-          {guestJoined && (
-            <div className="flex flex-col items-center gap-3 py-2">
-              <motion.div
-                animate={{ rotate: 360 }}
-                transition={{ duration: 1.5, repeat: Infinity, ease: 'linear' }}
-                className="w-7 h-7 border-4 border-spotify-gold/20 border-t-spotify-gold rounded-full"
-              />
-              <div className="text-[9px] uppercase tracking-[0.25em] text-spotify-gold font-bold">Game Starting...</div>
-              {isHost && (
-                <button
-                  id="force-start-btn"
-                  onClick={() => startRound()}
-                  disabled={loading}
-                  className="text-[9px] text-spotify-gray/50 underline underline-offset-4 hover:text-spotify-gray transition-colors"
-                >
-                  Force start
-                </button>
-              )}
+            <div className="w-full max-w-sm pt-4">
+               {error && <div className="mb-4 text-red-500 text-xs font-black">{error}</div>}
+               {!guestJoined ? (
+                 isHost && <MatchCodeBox code={match.id} />
+               ) : (
+                 <div className="flex flex-col items-center gap-4">
+                    <div className="flex items-center gap-2">
+                       <div className="w-2 h-2 bg-devvit-orange rounded-full animate-pulse shadow-glow-orange" />
+                       <span className="text-[10px] font-black text-devvit-black uppercase tracking-widest">Players Synced</span>
+                    </div>
+                    {isHost && (
+                      <button
+                        onClick={() => startRound()}
+                        className="w-full py-4 bg-devvit-orange text-white font-black text-xl rounded-full shadow-lg active:scale-95 transition-all"
+                      >
+                         START MATCH
+                      </button>
+                    )}
+                 </div>
+               )}
             </div>
-          )}
+          </div>
 
-        </motion.div>
+          {/* RIGHT: TIPS (Desktop Only) */}
+          <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="hidden lg:flex lg:col-span-3 flex-col gap-4">
+             <div className="bg-devvit-black p-6 rounded-3xl text-white">
+                <h3 className="text-sm font-black mb-2 italic">Pro Tip</h3>
+                <p className="text-[10px] text-gray-400 leading-relaxed font-medium">
+                   Correct answers give more points the faster you lock them in. Efficiency is key.
+                </p>
+             </div>
+          </motion.div>
+
+        </div>
       </div>
     </div>
   );
 };
-
-

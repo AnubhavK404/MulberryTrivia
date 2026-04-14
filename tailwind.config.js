@@ -7,16 +7,14 @@ export default {
   theme: {
     extend: {
       colors: {
-        spotify: {
-          950: '#121212', // Black background
-          900: '#181818', // Panel background
-          800: '#282828', // Elevated/hover panel
-          700: '#3E3E3E', // Divider/border
-          gold: '#1DB954', // Main Spotify Green (mapping 'gold' class to green)
-          cream: '#FFFFFF', // High emphasis text
-          gray: '#B3B3B3', // Medium emphasis text
-          burgundy: '#e91429', // Used for wrong answers
-          blue: '#1e3264', // Spotify blue accent
+        devvit: {
+          orange: '#FF4500', // Reddit orange
+          lightOrange: '#FFF0EB',
+          white: '#FFFFFF',
+          offWhite: '#F8F9FA',
+          black: '#1A1A1B', // Reddit dark text
+          gray: '#878A8C',
+          lightGray: '#E5EBEE',
         },
         mulberry: {
           50:  '#faf5ff',
@@ -33,13 +31,14 @@ export default {
         }
       },
       fontFamily: {
-        serif: ['"Inter"', 'sans-serif'], // Replaced serif with Inter globally
+        serif: ['"Inter"', 'sans-serif'],
         sans: ['"Inter"', 'sans-serif'],
       },
       boxShadow: {
-        'soft': '0 4px 12px rgba(0, 0, 0, 0.5)',
-        'glow': '0 8px 24px rgba(29, 185, 84, 0.3)',
-        'glow-purple': '0 8px 24px rgba(168, 85, 247, 0.3)',
+        'soft': '0 4px 12px rgba(0, 0, 0, 0.05)',
+        'glow-orange': '0 8px 24px rgba(255, 69, 0, 0.2)',
+        'glow-purple': '0 8px 24px rgba(168, 85, 247, 0.2)',
+        'card': '0 2px 8px rgba(0, 0, 0, 0.08)',
       }
     },
   },

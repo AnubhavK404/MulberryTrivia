@@ -1,7 +1,27 @@
 {
   "name": "mulberry-trivia",
   "server": {
-    "entry": "main.js"
+    "entry": "dist/server/src/main.js"
+  },
+  "post": {
+    "dir": "dist/client",
+    "entrypoints": {
+      "default": {
+        "entry": "index.html",
+        "height": "tall"
+      }
+    }
+  },
+  "menu": {
+    "items": [
+      {
+        "label": "🎮 Start Mulberry Trivia (1v1)",
+        "description": "Create a new 1-on-1 trivia quiz match",
+        "location": "subreddit",
+        "forUserType": "user",
+        "endpoint": "/internal/menu/create-trivia"
+      }
+    ]
   },
   "dev": {
     "subreddit": "mulberry_trivia_dev"

@@ -7,23 +7,30 @@ interface DifficultySelectorProps {
 }
 
 export const DifficultySelector: React.FC<DifficultySelectorProps> = ({ value, onChange }) => {
-  const options: { label: string; value: Difficulty; color: string }[] = [
-    { label: 'Easy', value: 'easy', color: 'bg-spotify-blue' },
-    { label: 'Medium', value: 'medium', color: 'bg-spotify-gold' },
-    { label: 'Hard', value: 'hard', color: 'bg-spotify-burgundy' },
+  const options: { label: string; value: Difficulty }[] = [
+    { label: 'Easy', value: 'easy' },
+    { label: 'Medium', value: 'medium' },
+    { label: 'Hard', value: 'hard' },
   ];
 
   return (
-    <div className="flex gap-4">
-      {options.map((opt) => (
-        <button
-          key={opt.value}
-          onClick={() => onChange(opt.value)}
-          className={`flex-1 py-3 px-6 rounded-lg text-sm font-medium transition-all duration-300 border-2 ${value === opt.value ? `${opt.color} border-spotify-cream/20 text-spotify-cream shadow-glow scale-105` : 'bg-spotify-900/50 border-spotify-800 text-spotify-cream/40 hover:border-spotify-700'}`}
-        >
-          {opt.label}
-        </button>
-      ))}
+    <div className="flex gap-2 p-1 bg-white rounded-2xl border border-devvit-lightGray shadow-sm">
+      {options.map((opt) => {
+        const isActive = value === opt.value;
+        return (
+          <button
+            key={opt.value}
+            onClick={() => onChange(opt.value)}
+            className={`flex-1 py-2.5 rounded-xl text-[10px] uppercase font-black tracking-widest transition-all duration-300 ${
+              isActive 
+                ? 'bg-devvit-black text-white shadow-md' 
+                : 'text-devvit-gray hover:text-devvit-black hover:bg-devvit-offWhite'
+            }`}
+          >
+            {opt.label}
+          </button>
+        );
+      })}
     </div>
   );
 };

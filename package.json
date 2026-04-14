@@ -8,6 +8,7 @@
     "server": "tsx src/server/local.ts",
     "dev:all": "concurrently \"npm run dev\" \"npm run server\"",
     "build": "vite build && tsc -p tsconfig.server.json",
+    "devvit": "concurrently \"vite build --watch\" \"devvit dev\"",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit"
   },

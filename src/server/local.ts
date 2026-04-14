@@ -9,7 +9,7 @@
  */
 
 import { serve } from '@hono/node-server';
-import app from './api.js';
+import app from './api';
 
 const PORT = Number(process.env.PORT) || 3001;
 

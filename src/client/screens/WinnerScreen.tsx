@@ -17,219 +17,105 @@ export const WinnerScreen: React.FC = () => {
   const isTie = hostScore === guestScore;
   const hostWins = hostScore > guestScore;
 
-  const winner = hostWins
-    ? { name: match.hostUsername, avatar: match.hostAvatar, role: 'Host' }
-    : { name: match.guestUsername ?? 'Guest', avatar: match.guestAvatar, role: 'Guest' };
-
-  const isCurrentPlayerWinner = hostWins
-    ? match.hostId === userId
-    : match.guestId === userId;
-
-  const containerVariants = {
-    hidden: {},
-    visible: { transition: { staggerChildren: 0.12 } },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 30 },
-    visible: { opacity: 1, y: 0, transition: { type: 'spring' as const, stiffness: 260, damping: 22 } },
-  };
-
-  const getResultStyle = () => {
-    if (isTie) return 'bg-spotify-950';
-    if (isCurrentPlayerWinner) {
-      // Sunset after war victory: Deep indigo into warm dusk
-      return 'bg-[radial-gradient(circle_at_top,_#1e1b4b_0%,_#422006_40%,_#121212_100%)] border-emerald-500/5 shadow-[inset_0_0_100px_rgba(245,158,11,0.05)]';
-    }
-    // Losing state: Aggressive red
-    return 'bg-[radial-gradient(circle_at_center,_#450a0a_0%,_#121212_100%)] border-0';
-  };
+  const isCurrentPlayerWinner = hostWins ? match.hostId === userId : match.guestId === userId;
 
   return (
-    <div className={`flex flex-col min-h-screen items-center justify-center p-8 transition-all duration-[2000ms] relative overflow-hidden ${getResultStyle()}`}>
+    <div className="flex flex-col flex-1 items-center justify-center p-4 md:p-6 bg-white w-full h-full min-h-screen relative overflow-hidden">
       
-      {/* ── Match Particles (Fireflies for Win, Embers for Loss) ───────── */}
-      {!isTie && (
-        <div className="absolute inset-0 pointer-events-none overflow-hidden">
-          {[...Array(isCurrentPlayerWinner ? 8 : 12)].map((_, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, scale: 0 }}
-              animate={{ 
-                opacity: [0, 0.4, 0], 
-                scale: [0, 1, 0],
-                x: [Math.random() * 200 - 100, Math.random() * 400 - 200],
-                y: [Math.random() * 200 - 100, Math.random() * -600] // Upward drift for fireflies
-              }}
-              transition={{ 
-                duration: isCurrentPlayerWinner ? 8 + Math.random() * 4 : 2 + Math.random() * 2, 
-                repeat: Infinity, 
-                delay: Math.random() * 5,
-                ease: "easeInOut"
-              }}
-              className={`absolute left-1/2 top-1/2 w-1.5 h-1.5 rounded-full blur-[1px] ${
-                isCurrentPlayerWinner ? 'bg-orange-300 shadow-[0_0_12px_#fbbf24]' : 'bg-red-500 shadow-[0_0_8px_red]'
-              }`}
-            />
-          ))}
-        </div>
-      )}
+      {/* Subtle Background Particles */}
+      <div className="absolute inset-0 pointer-events-none opacity-20">
+         {[...Array(10)].map((_, i) => (
+           <motion.div
+             key={i}
+             animate={{ 
+               y: [0, -200], 
+               opacity: [0, 1, 0],
+               x: [0, (Math.random() - 0.5) * 100]
+             }}
+             transition={{ duration: 3 + Math.random() * 2, repeat: Infinity, delay: Math.random() * 5 }}
+             className="absolute bottom-0 left-1/2 w-1 h-1 bg-devvit-orange rounded-full"
+             style={{ left: `${Math.random() * 100}%` }}
+           />
+         ))}
+      </div>
 
-      {/* ── Personal Attack Vignette (Loss Only) ──────────────────────── */}
-      {!isCurrentPlayerWinner && !isTie && (
-        <div className="absolute inset-0 pointer-events-none z-0">
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_transparent_0%,_rgba(0,0,0,0.8)_100%)]" />
-          <motion.div 
-            animate={{ opacity: [0.3, 0.6, 0.3] }}
-            transition={{ duration: 0.1, repeat: Infinity }}
-            className="absolute inset-0 bg-red-900/10 mix-blend-overlay"
-          />
-        </div>
-      )}
+      <div className="w-full max-w-[1000px] flex flex-col items-center gap-8 relative z-10 py-4">
+        
+        <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="text-center space-y-4">
+          <div className="inline-block px-4 py-1.5 bg-devvit-black text-white text-[10px] font-black uppercase tracking-widest rounded-full">Final Result</div>
+          <h2 className={`text-6xl md:text-8xl font-black tracking-tighter leading-none ${isCurrentPlayerWinner ? 'text-devvit-orange' : isTie ? 'text-devvit-black' : 'text-red-500'}`}>
+            {isTie ? 'DRAW' : isCurrentPlayerWinner ? 'VICTORY' : 'DEFEAT'}
+          </h2>
+          <p className="text-sm font-bold text-devvit-gray uppercase tracking-widest">
+            {isTie ? 'Well played, it was a tie!' : isCurrentPlayerWinner ? 'You outscored the opponent.' : 'The opponent was faster today.'}
+          </p>
+        </motion.div>
 
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-        className={`w-full max-w-sm flex flex-col items-center gap-8 text-center relative z-10 ${
-          !isCurrentPlayerWinner && !isTie ? 'animate-shake' : ''
-        }`}
-      >
-        {/* Result headline */}
-        <motion.div variants={itemVariants} className="space-y-2 relative">
-          <div className="text-[9px] uppercase tracking-[0.5em] text-spotify-gray font-bold">
-            Match Over
-          </div>
-          {isTie ? (
-            <h2 className="text-4xl font-black text-spotify-cream tracking-tight">It's a Draw</h2>
-          ) : (
-            <div className="relative inline-block">
-              <h2 className={`text-5xl font-black text-spotify-cream tracking-tight leading-tight relative overflow-hidden ${
-                !isCurrentPlayerWinner ? 'animate-glitch' : ''
-              }`}>
-                {isCurrentPlayerWinner ? (
-                  <div className="flex flex-col items-center">
-                    <span className="relative inline-block text-spotify-gold drop-shadow-[0_0_15px_rgba(251,191,36,0.2)]">
-                      You Win!
-                    </span>
-                    <motion.p 
-                      initial={{ opacity: 0, y: 5 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: 1.5, duration: 1.5 }}
-                      className="text-xs text-orange-200/40 italic font-light tracking-[0.2em] mt-3"
-                    >
-                      The dust settles. You remain.
-                    </motion.p>
-                  </div>
-                ) : (
-                  <div className="flex flex-col items-center">
-                    <span className="text-red-500 drop-shadow-[0_0_10px_rgba(239,68,68,0.5)]">Opponent wins!</span>
-                    <motion.p 
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ delay: 1.2 }}
-                      className="text-xs text-red-500/40 italic font-medium tracking-wide mt-2"
-                    >
-                      Embarrassing... truly.
-                    </motion.p>
-                  </div>
-                )}
-              </h2>
+        {/* Competitor Comparison Grid */}
+        <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* Host Card */}
+          <div className={`p-5 rounded-3xl border-2 transition-all ${hostWins ? 'bg-green-50 border-green-200' : 'bg-white border-devvit-lightGray'}`}>
+            <div className="flex items-center gap-4">
+              <div className="w-16 h-16 rounded-2xl overflow-hidden border-2 border-white shadow-sm flex-shrink-0">
+                {match.hostAvatar ? <img src={match.hostAvatar} className="w-full h-full object-cover" /> : <div className="w-full h-full bg-devvit-offWhite flex items-center justify-center font-black text-devvit-orange text-xl">{match.hostUsername?.[0]}</div>}
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-[9px] uppercase font-black text-devvit-gray">Host</p>
+                <h3 className="text-xl font-black text-devvit-black truncate">{match.hostUsername}</h3>
+              </div>
+              <div className="text-right">
+                <p className="text-[9px] uppercase font-black text-devvit-gray">Score</p>
+                <p className="text-3xl font-black text-devvit-black">{hostScore}</p>
+              </div>
             </div>
-          )}
-        </motion.div>
-
-        {/* Winner avatar */}
-        {!isTie && (
-          <motion.div
-            variants={itemVariants}
-            className="relative"
-          >
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ type: 'spring', stiffness: 200, damping: 15, delay: 0.3 }}
-              className={`relative w-32 h-32 sm:w-40 sm:h-40 ${isCurrentPlayerWinner ? 'animate-float' : ''}`}
-            >
-              <div className={`absolute inset-0 blur-3xl rounded-full ${isCurrentPlayerWinner ? 'bg-spotify-gold/30' : 'bg-red-500/20'}`} />
-              <div className={`relative w-full h-full rounded-full border-4 shadow-glow overflow-hidden ${isCurrentPlayerWinner ? 'border-spotify-gold' : 'border-red-500/50'}`}>
-                {winner.avatar ? (
-                  <img src={winner.avatar} alt={winner.name ?? 'Winner'} className="w-full h-full object-cover" />
-                ) : (
-                  <div className="w-full h-full bg-spotify-900 flex items-center justify-center text-5xl font-black text-spotify-gold">
-                    {winner.name?.[0]?.toUpperCase() ?? '?'}
-                  </div>
-                )}
-              </div>
-              <div className={`absolute -bottom-2 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-spotify-950 text-[9px] font-black uppercase tracking-widest whitespace-nowrap ${isCurrentPlayerWinner ? 'bg-spotify-gold' : 'bg-spotify-gray'}`}>
-                {winner.role}
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-
-        {/* Final scores */}
-        <motion.div variants={itemVariants} className="w-full bg-spotify-900/60 backdrop-blur-md border border-spotify-800 rounded-2xl p-5 space-y-3">
-          <div className="text-[9px] uppercase tracking-[0.25em] text-spotify-gray font-bold text-center mb-4">
-            Final Score
           </div>
-          {[{ name: match.hostUsername, avatar: match.hostAvatar, score: hostScore, wins: hostWins, label: 'Host' },
-            { name: match.guestUsername ?? 'Guest', avatar: match.guestAvatar, score: guestScore, wins: !hostWins && !isTie, label: 'Guest' }]
-            .map((p, i) => (
-              <div key={i}
-                className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
-                  p.wins ? 'bg-spotify-gold/10 border border-spotify-gold/40' : 'bg-spotify-950/40'
-                }`}
-              >
-                <div className={`w-9 h-9 rounded-full overflow-hidden flex-shrink-0 border-2 ${p.wins ? 'border-spotify-gold' : 'border-spotify-800'}`}>
-                  {p.avatar ? (
-                    <img src={p.avatar} alt={p.name ?? 'Player'} className="w-full h-full object-cover" />
-                  ) : (
-                    <div className="w-full h-full bg-spotify-800 flex items-center justify-center text-xs font-bold text-spotify-gray">
-                      {p.name?.[0]?.toUpperCase() ?? '?'}
-                    </div>
-                  )}
-                </div>
-                <div className="flex-1 min-w-0 text-left">
-                  <div className="text-[10px] text-spotify-gray uppercase tracking-wider">{p.label}</div>
-                  <div className="text-sm font-semibold text-spotify-cream truncate">{p.name ?? 'Player'}</div>
-                </div>
-                <div className={`text-xl font-black ${p.wins ? 'text-spotify-gold' : 'text-spotify-gray'}`}>{p.score}</div>
+
+          {/* Guest Card */}
+          <div className={`p-5 rounded-3xl border-2 transition-all ${!hostWins && !isTie ? 'bg-green-50 border-green-200' : 'bg-white border-devvit-lightGray'}`}>
+            <div className="flex items-center gap-4">
+              <div className="w-16 h-16 rounded-2xl overflow-hidden border-2 border-white shadow-sm flex-shrink-0">
+                {match.guestAvatar ? <img src={match.guestAvatar} className="w-full h-full object-cover" /> : <div className="w-full h-full bg-devvit-offWhite flex items-center justify-center font-black text-devvit-orange text-xl">{match.guestUsername?.[0]}</div>}
               </div>
-            ))
-          }
-        </motion.div>
+              <div className="min-w-0 flex-1">
+                <p className="text-[9px] uppercase font-black text-devvit-gray">Guest</p>
+                <h3 className="text-xl font-black text-devvit-black truncate">{match.guestUsername || 'Guest'}</h3>
+              </div>
+              <div className="text-right">
+                <p className="text-[9px] uppercase font-black text-devvit-gray">Score</p>
+                <p className="text-3xl font-black text-devvit-black">{guestScore}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Global Stats Mockup */}
+        <div className="w-full p-4 bg-devvit-offWhite border border-devvit-lightGray rounded-2xl flex items-center justify-between">
+           <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-full bg-devvit-orange/10 flex items-center justify-center text-devvit-orange">
+                 <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M12 7a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0V8.414l-4.293 4.293a1 1 0 01-1.414 0L8 10.414l-4.293 4.293a1 1 0 01-1.414-1.414l5-5a1 1 0 011.414 0L11 10.586 14.586 7H12z" clipRule="evenodd" /></svg>
+              </div>
+              <span className="text-[10px] font-black uppercase text-devvit-gray tracking-widest">Arena Performance Calibrated</span>
+           </div>
+           <span className="text-[10px] font-black text-devvit-orange">PRO GRADE</span>
+        </div>
 
         {/* Actions */}
-        <motion.div variants={itemVariants} className="flex flex-col gap-3 w-full">
+        <div className="w-full flex flex-col md:flex-row gap-4">
           <button
-            id="rematch-btn"
-            onClick={rematch}
-            disabled={loading}
-            className="group relative w-full py-4 bg-spotify-gold text-spotify-950 font-bold rounded-full shadow-glow hover:scale-[1.02] hover:brightness-110 transition-all duration-200 active:scale-95 overflow-hidden disabled:opacity-50 disabled:cursor-not-allowed"
+            onClick={rematch} disabled={loading}
+            className="flex-1 py-5 bg-devvit-orange text-white font-black rounded-full shadow-lg active:scale-95 transition-all text-xl uppercase tracking-widest"
           >
-            <span className="relative z-10">
-              {loading ? 'Starting...' : 'Instant Rematch'}
-            </span>
-            {!loading && (
-              <motion.div 
-                 animate={{ x: ['-100%', '200%'] }}
-                 transition={{ duration: 1, repeat: Infinity, repeatDelay: 3 }}
-                 className="absolute inset-0 bg-white/20 skew-x-[-20deg]"
-              />
-            )}
+            {loading ? 'Preparing...' : 'Rematch'}
           </button>
           <button
-            id="quit-to-menu-btn"
             onClick={handleQuit}
-            className="w-full py-4 bg-white/5 border border-white/10 text-spotify-gray hover:text-white font-bold rounded-full transition-all active:scale-95 text-[10px] uppercase tracking-[0.3em]"
+            className="flex-1 py-5 bg-devvit-black text-white font-black rounded-full shadow-lg active:scale-95 transition-all text-xl uppercase tracking-widest"
           >
-            Quit to Main Menu
+            Leave Arena
           </button>
-        </motion.div>
-      </motion.div>
+        </div>
+
+      </div>
     </div>
   );
 };
-
-

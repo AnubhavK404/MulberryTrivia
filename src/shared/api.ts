@@ -1,4 +1,4 @@
-import { MatchState, Difficulty, Question, AppStats, RoundResultType } from './types.js';
+import { MatchState, Difficulty, Question, AppStats, RoundResultType } from './types';
 
 export interface ApiResponse<T> {
   error?: boolean;
