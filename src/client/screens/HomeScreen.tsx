@@ -6,9 +6,10 @@ import { MatchList } from '../components/MatchList';
 import { Difficulty } from '../../shared/types';
 import logo from '../assets/logo.png';
 
+// Framer Motion variants with a safe transition shape that satisfies TS types
 const fadeUp = {
   hidden: { opacity: 0, y: 10 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' } },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.4 } },
 };
 
 export const HomeScreen: React.FC = () => {
